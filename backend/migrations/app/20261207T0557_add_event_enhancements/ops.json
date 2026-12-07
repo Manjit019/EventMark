@@ -1,0 +1,1453 @@
+[
+  {
+    "id": "renameColumn.users.updatedAt",
+    "label": "Rename column \"users\".\"updatedAt\" to \"updated_at\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "updated_at",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"updatedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "updatedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updatedAt\" on \"users\""
+        }
+      },
+      {
+        "description": "ensure column \"updated_at\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updated_at\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"updatedAt\" to \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"users\" RENAME COLUMN \"updatedAt\" TO \"updated_at\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_at\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"updatedAt\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "updatedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updatedAt\" on \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.categories",
+    "label": "Create table \"categories\"",
+    "summary": "Creates table \"categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"categories\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"categories\"",
+        "sql": "CREATE TABLE \"public\".\"categories\" (\n  \"color\" text DEFAULT '#6366f1' NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"categories\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"categories\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"categories\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.custom_field_responses",
+    "label": "Create table \"custom_field_responses\"",
+    "summary": "Creates table \"custom_field_responses\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "custom_field_responses"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"custom_field_responses\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"custom_field_responses\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"custom_field_responses\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"custom_field_responses\"",
+        "sql": "CREATE TABLE \"public\".\"custom_field_responses\" (\n  \"custom_field_id\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"registration_id\" text NOT NULL,\n  \"value\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"custom_field_responses\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"custom_field_responses\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"custom_field_responses\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.custom_fields",
+    "label": "Create table \"custom_fields\"",
+    "summary": "Creates table \"custom_fields\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "custom_fields"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"custom_fields\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"custom_fields\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"custom_fields\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"custom_fields\"",
+        "sql": "CREATE TABLE \"public\".\"custom_fields\" (\n  \"event_id\" text NOT NULL,\n  \"field_type\" text DEFAULT 'TEXT' NOT NULL,\n  \"id\" text NOT NULL,\n  \"label\" text NOT NULL,\n  \"options\" text,\n  \"order\" int4 DEFAULT 0 NOT NULL,\n  \"required\" bool DEFAULT false NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"custom_fields_field_type_check_e64f2a8c\" CHECK (\"field_type\" IN ('TEXT', 'NUMBER', 'SELECT', 'CHECKBOX'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"custom_fields\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"custom_fields\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"custom_fields\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.event_categories",
+    "label": "Create table \"event_categories\"",
+    "summary": "Creates table \"event_categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "event_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"event_categories\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"event_categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"event_categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"event_categories\"",
+        "sql": "CREATE TABLE \"public\".\"event_categories\" (\n  \"category_id\" text NOT NULL,\n  \"event_id\" text NOT NULL,\n  PRIMARY KEY (\"event_id\", \"category_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"event_categories\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"event_categories\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"event_categories\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.events.cover_image",
+    "label": "Add column \"cover_image\" to \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cover_image",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cover_image\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "cover_image"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cover_image\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cover_image\"",
+        "sql": "ALTER TABLE \"public\".\"events\" ADD COLUMN \"cover_image\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cover_image\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "cover_image"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cover_image\" on \"events\""
+        }
+      },
+      {
+        "description": "verify column \"cover_image\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "cover_image",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.events.public_slug",
+    "label": "Add column \"public_slug\" to \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "public_slug",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"public_slug\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "public_slug"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"public_slug\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"public_slug\"",
+        "sql": "ALTER TABLE \"public\".\"events\" ADD COLUMN \"public_slug\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"public_slug\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "public_slug"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"public_slug\" on \"events\""
+        }
+      },
+      {
+        "description": "verify column \"public_slug\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "public_slug",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.events.recurring_end_date",
+    "label": "Add column \"recurring_end_date\" to \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "recurring_end_date",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"recurring_end_date\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "recurring_end_date"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"recurring_end_date\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"recurring_end_date\"",
+        "sql": "ALTER TABLE \"public\".\"events\" ADD COLUMN \"recurring_end_date\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"recurring_end_date\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "recurring_end_date"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"recurring_end_date\" on \"events\""
+        }
+      },
+      {
+        "description": "verify column \"recurring_end_date\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "recurring_end_date",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.events.recurring_frequency",
+    "label": "Add column \"recurring_frequency\" to \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "recurring_frequency",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"recurring_frequency\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "recurring_frequency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"recurring_frequency\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"recurring_frequency\"",
+        "sql": "ALTER TABLE \"public\".\"events\" ADD COLUMN \"recurring_frequency\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"recurring_frequency\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "recurring_frequency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"recurring_frequency\" on \"events\""
+        }
+      },
+      {
+        "description": "verify column \"recurring_frequency\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "recurring_frequency",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.events.recurring_interval",
+    "label": "Add column \"recurring_interval\" to \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "recurring_interval",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"recurring_interval\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "recurring_interval"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"recurring_interval\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"recurring_interval\"",
+        "sql": "ALTER TABLE \"public\".\"events\" ADD COLUMN \"recurring_interval\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"recurring_interval\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "recurring_interval"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"recurring_interval\" on \"events\""
+        }
+      },
+      {
+        "description": "verify column \"recurring_interval\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "recurring_interval",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.events.registration_open",
+    "label": "Add column \"registration_open\" to \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "registration_open",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"registration_open\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "registration_open"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"registration_open\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"registration_open\"",
+        "sql": "ALTER TABLE \"public\".\"events\" ADD COLUMN \"registration_open\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"registration_open\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "registration_open"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"registration_open\" on \"events\""
+        }
+      },
+      {
+        "description": "verify column \"registration_open\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "registration_open",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"registration_open\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "registration_open",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.events.status",
+    "label": "Add column \"status\" to \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "status",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"status\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "status"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"status\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"status\"",
+        "sql": "ALTER TABLE \"public\".\"events\" ADD COLUMN \"status\" text DEFAULT 'DRAFT' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"status\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "status"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"status\" on \"events\""
+        }
+      },
+      {
+        "description": "verify column \"status\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "status",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"status\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "events",
+          "status",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.categories.categories_name_key",
+    "label": "Add unique constraint on \"categories\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "categories_name_key",
+        "table": "categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"categories_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "categories_name_key",
+          "public",
+          "\"public\".\"categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"categories_name_key\" on \"categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"categories_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"categories\" ADD CONSTRAINT \"categories_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"categories_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "categories_name_key",
+          "public",
+          "\"public\".\"categories\"",
+          "u",
+          "[\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.categories.categories_slug_key",
+    "label": "Add unique constraint on \"categories\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "categories_slug_key",
+        "table": "categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"categories_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "categories_slug_key",
+          "public",
+          "\"public\".\"categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"categories_slug_key\" on \"categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"categories_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"categories\" ADD CONSTRAINT \"categories_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"categories_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "categories_slug_key",
+          "public",
+          "\"public\".\"categories\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.custom_field_responses.custom_field_responses_registration_id_custom_field_id_key",
+    "label": "Add unique constraint on \"custom_field_responses\" (registration_id, custom_field_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "custom_field_responses_registration_id_custom_field_id_key",
+        "table": "custom_field_responses"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"custom_field_responses_registration_id_custom_field_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "custom_field_responses_registration_id_custom_field_id_key",
+          "public",
+          "\"public\".\"custom_field_responses\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"custom_field_responses_registration_id_custom_field_id_key\" on \"custom_field_responses\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"custom_field_responses_registration_id_custom_field_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"custom_field_responses\" ADD CONSTRAINT \"custom_field_responses_registration_id_custom_field_id_key\" UNIQUE (\"registration_id\", \"custom_field_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"custom_field_responses_registration_id_custom_field_id_key\" exists on (registration_id, custom_field_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "custom_field_responses_registration_id_custom_field_id_key",
+          "public",
+          "\"public\".\"custom_field_responses\"",
+          "u",
+          "[\"registration_id\",\"custom_field_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.events.events_status_check_a78ed678",
+    "label": "Add check constraint \"events_status_check_a78ed678\" on \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "events_status_check_a78ed678",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"events_status_check_a78ed678\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "events_status_check_a78ed678",
+          "public",
+          "\"public\".\"events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"events_status_check_a78ed678\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"events_status_check_a78ed678\"",
+        "sql": "ALTER TABLE \"public\".\"events\" ADD CONSTRAINT \"events_status_check_a78ed678\" CHECK (\"status\" IN ('DRAFT', 'PUBLISHED', 'CANCELLED', 'COMPLETED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"events_status_check_a78ed678\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "events_status_check_a78ed678",
+          "public",
+          "\"public\".\"events\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.events.events_public_slug_key",
+    "label": "Add unique constraint on \"events\" (public_slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "events_public_slug_key",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"events_public_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "events_public_slug_key",
+          "public",
+          "\"public\".\"events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"events_public_slug_key\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"events_public_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"events\" ADD CONSTRAINT \"events_public_slug_key\" UNIQUE (\"public_slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"events_public_slug_key\" exists on (public_slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "events_public_slug_key",
+          "public",
+          "\"public\".\"events\"",
+          "u",
+          "[\"public_slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.custom_field_responses.custom_field_responses_custom_field_id_idx_1388c464",
+    "label": "Create index \"custom_field_responses_custom_field_id_idx_1388c464\" on \"custom_field_responses\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "custom_field_responses_custom_field_id_idx_1388c464",
+        "table": "custom_field_responses"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"custom_field_responses_custom_field_id_idx_1388c464\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"custom_field_responses_custom_field_id_idx_1388c464\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"custom_field_responses_custom_field_id_idx_1388c464\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"custom_field_responses_custom_field_id_idx_1388c464\"",
+        "sql": "CREATE INDEX \"custom_field_responses_custom_field_id_idx_1388c464\" ON \"public\".\"custom_field_responses\" (\"custom_field_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"custom_field_responses_custom_field_id_idx_1388c464\" exists on \"custom_field_responses\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"custom_field_responses_custom_field_id_idx_1388c464\"",
+          "i",
+          "I",
+          "\"public\".\"custom_field_responses\"",
+          "btree",
+          "[\"custom_field_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.custom_field_responses.custom_field_responses_registration_id_idx_d5fc3ccf",
+    "label": "Create index \"custom_field_responses_registration_id_idx_d5fc3ccf\" on \"custom_field_responses\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "custom_field_responses_registration_id_idx_d5fc3ccf",
+        "table": "custom_field_responses"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"custom_field_responses_registration_id_idx_d5fc3ccf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"custom_field_responses_registration_id_idx_d5fc3ccf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"custom_field_responses_registration_id_idx_d5fc3ccf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"custom_field_responses_registration_id_idx_d5fc3ccf\"",
+        "sql": "CREATE INDEX \"custom_field_responses_registration_id_idx_d5fc3ccf\" ON \"public\".\"custom_field_responses\" (\"registration_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"custom_field_responses_registration_id_idx_d5fc3ccf\" exists on \"custom_field_responses\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"custom_field_responses_registration_id_idx_d5fc3ccf\"",
+          "i",
+          "I",
+          "\"public\".\"custom_field_responses\"",
+          "btree",
+          "[\"registration_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.custom_fields.custom_fields_event_id_idx_a0568112",
+    "label": "Create index \"custom_fields_event_id_idx_a0568112\" on \"custom_fields\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "custom_fields_event_id_idx_a0568112",
+        "table": "custom_fields"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"custom_fields_event_id_idx_a0568112\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"custom_fields_event_id_idx_a0568112\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"custom_fields_event_id_idx_a0568112\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"custom_fields_event_id_idx_a0568112\"",
+        "sql": "CREATE INDEX \"custom_fields_event_id_idx_a0568112\" ON \"public\".\"custom_fields\" (\"event_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"custom_fields_event_id_idx_a0568112\" exists on \"custom_fields\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"custom_fields_event_id_idx_a0568112\"",
+          "i",
+          "I",
+          "\"public\".\"custom_fields\"",
+          "btree",
+          "[\"event_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.event_categories.event_categories_category_id_idx_da7213d4",
+    "label": "Create index \"event_categories_category_id_idx_da7213d4\" on \"event_categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "event_categories_category_id_idx_da7213d4",
+        "table": "event_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"event_categories_category_id_idx_da7213d4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"event_categories_category_id_idx_da7213d4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"event_categories_category_id_idx_da7213d4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"event_categories_category_id_idx_da7213d4\"",
+        "sql": "CREATE INDEX \"event_categories_category_id_idx_da7213d4\" ON \"public\".\"event_categories\" (\"category_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"event_categories_category_id_idx_da7213d4\" exists on \"event_categories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"event_categories_category_id_idx_da7213d4\"",
+          "i",
+          "I",
+          "\"public\".\"event_categories\"",
+          "btree",
+          "[\"category_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.event_categories.event_categories_event_id_idx_a0568112",
+    "label": "Create index \"event_categories_event_id_idx_a0568112\" on \"event_categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "event_categories_event_id_idx_a0568112",
+        "table": "event_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"event_categories_event_id_idx_a0568112\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"event_categories_event_id_idx_a0568112\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"event_categories_event_id_idx_a0568112\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"event_categories_event_id_idx_a0568112\"",
+        "sql": "CREATE INDEX \"event_categories_event_id_idx_a0568112\" ON \"public\".\"event_categories\" (\"event_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"event_categories_event_id_idx_a0568112\" exists on \"event_categories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"event_categories_event_id_idx_a0568112\"",
+          "i",
+          "I",
+          "\"public\".\"event_categories\"",
+          "btree",
+          "[\"event_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.custom_field_responses.custom_field_responses_custom_field_id_fkey",
+    "label": "Add foreign key \"custom_field_responses_custom_field_id_fkey\" on \"custom_field_responses\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "custom_field_responses_custom_field_id_fkey",
+        "table": "custom_field_responses"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"custom_field_responses_custom_field_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "custom_field_responses_custom_field_id_fkey",
+          "public",
+          "\"public\".\"custom_field_responses\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"custom_field_responses_custom_field_id_fkey\" on \"custom_field_responses\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"custom_field_responses_custom_field_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"custom_field_responses\"\nADD CONSTRAINT \"custom_field_responses_custom_field_id_fkey\"\nFOREIGN KEY (\"custom_field_id\")\nREFERENCES \"public\".\"custom_fields\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"custom_field_responses_custom_field_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "custom_field_responses_custom_field_id_fkey",
+          "public",
+          "\"public\".\"custom_field_responses\"",
+          "f",
+          "[\"custom_field_id\"]",
+          "\"public\".\"custom_fields\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.custom_field_responses.custom_field_responses_registration_id_fkey",
+    "label": "Add foreign key \"custom_field_responses_registration_id_fkey\" on \"custom_field_responses\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "custom_field_responses_registration_id_fkey",
+        "table": "custom_field_responses"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"custom_field_responses_registration_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "custom_field_responses_registration_id_fkey",
+          "public",
+          "\"public\".\"custom_field_responses\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"custom_field_responses_registration_id_fkey\" on \"custom_field_responses\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"custom_field_responses_registration_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"custom_field_responses\"\nADD CONSTRAINT \"custom_field_responses_registration_id_fkey\"\nFOREIGN KEY (\"registration_id\")\nREFERENCES \"public\".\"registrations\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"custom_field_responses_registration_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "custom_field_responses_registration_id_fkey",
+          "public",
+          "\"public\".\"custom_field_responses\"",
+          "f",
+          "[\"registration_id\"]",
+          "\"public\".\"registrations\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.custom_fields.custom_fields_event_id_fkey",
+    "label": "Add foreign key \"custom_fields_event_id_fkey\" on \"custom_fields\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "custom_fields_event_id_fkey",
+        "table": "custom_fields"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"custom_fields_event_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "custom_fields_event_id_fkey",
+          "public",
+          "\"public\".\"custom_fields\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"custom_fields_event_id_fkey\" on \"custom_fields\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"custom_fields_event_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"custom_fields\"\nADD CONSTRAINT \"custom_fields_event_id_fkey\"\nFOREIGN KEY (\"event_id\")\nREFERENCES \"public\".\"events\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"custom_fields_event_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "custom_fields_event_id_fkey",
+          "public",
+          "\"public\".\"custom_fields\"",
+          "f",
+          "[\"event_id\"]",
+          "\"public\".\"events\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.event_categories.event_categories_category_id_fkey",
+    "label": "Add foreign key \"event_categories_category_id_fkey\" on \"event_categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "event_categories_category_id_fkey",
+        "table": "event_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"event_categories_category_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "event_categories_category_id_fkey",
+          "public",
+          "\"public\".\"event_categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"event_categories_category_id_fkey\" on \"event_categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"event_categories_category_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"event_categories\"\nADD CONSTRAINT \"event_categories_category_id_fkey\"\nFOREIGN KEY (\"category_id\")\nREFERENCES \"public\".\"categories\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"event_categories_category_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "event_categories_category_id_fkey",
+          "public",
+          "\"public\".\"event_categories\"",
+          "f",
+          "[\"category_id\"]",
+          "\"public\".\"categories\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.event_categories.event_categories_event_id_fkey",
+    "label": "Add foreign key \"event_categories_event_id_fkey\" on \"event_categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "event_categories_event_id_fkey",
+        "table": "event_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"event_categories_event_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "event_categories_event_id_fkey",
+          "public",
+          "\"public\".\"event_categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"event_categories_event_id_fkey\" on \"event_categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"event_categories_event_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"event_categories\"\nADD CONSTRAINT \"event_categories_event_id_fkey\"\nFOREIGN KEY (\"event_id\")\nREFERENCES \"public\".\"events\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"event_categories_event_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "event_categories_event_id_fkey",
+          "public",
+          "\"public\".\"event_categories\"",
+          "f",
+          "[\"event_id\"]",
+          "\"public\".\"events\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
