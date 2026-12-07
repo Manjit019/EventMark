@@ -13,6 +13,8 @@ import { ParticipantDetailPage } from "../pages/participants/ParticipantDetailPa
 import { ScanPage } from "../pages/attendance/ScanPage";
 import { AttendancePage } from "../pages/attendance/AttendancePage";
 import { UsersPage } from "../pages/users/UsersPage";
+import NotFoundPage from "../pages/NotFoundPage";
+import { PublicRegisterPage } from "../pages/public/PublicRegisterPage";
 
 
 
@@ -35,7 +37,7 @@ export function AppRouter() {
             </PublicRoute>
           }
         />
-
+        <Route path="/register/:slug" element={<PublicRegisterPage />} />
         <Route
           path="/"
           element={
@@ -159,7 +161,7 @@ export function AppRouter() {
           }
         />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );

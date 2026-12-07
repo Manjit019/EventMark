@@ -1,11 +1,17 @@
-
-import { format } from "date-fns";
+import { v4 as uuidv4 } from "uuid";
 import { db } from "../../prisma/db";
-import { sendRegistrationEmail } from "../../utils/email";
 import { generateQRDataURL } from "../../utils/qr";
-import { v4 as  uuidv4 } from "uuid";
+import { sendRegistrationEmail } from "../../utils/email";
+import { format } from "date-fns";
+import { AppError } from "../../middleware/errorHandler";
 
-const enrichEvent = async (event: any) => {
+export async function getPublicEventBySlug(slug: string) {
+  const event = await db.orm.public.Event.where({
+    publicSlug: slug,
+    status: "PUBLISHED",
+  }).first();
+  if (!event) return null;
+
   const eventCategories = await db.orm.public.EventCategory.where({
     eventId: event.id,
   }).all();
@@ -17,27 +23,17 @@ const enrichEvent = async (event: any) => {
   const customFields = await db.orm.public.CustomField.where({
     eventId: event.id,
   }).all();
-  const registrationCount = await db.orm.public.Registration.where({
+  const registrations = await db.orm.public.Registration.where({
     eventId: event.id,
-  }).count();
+  }).all();
+
   return {
     ...event,
     categories,
     customFields,
-    _count: { registrations: registrationCount },
+    _count: { registrations: registrations.length },
   };
-};
-
-export const getPublicEventBySlug = async (slug: string) => {
-  const event = await db.orm.public.Event.where({
-    publicSlug: slug,
-    status: "PUBLISHED",
-  }).first();
-  if (!event) return null;
-  return enrichEvent(event);
-};
-
-
+}
 
 export async function publicRegister(
   slug: string,
@@ -49,17 +45,34 @@ export async function publicRegister(
     fieldResponses?: { customFieldId: string; value: string }[];
   },
 ) {
-  const event = await db.orm.public.Event.where({ publicSlug: slug, status: "PUBLISHED" }).first();
-  if (!event) throw { status: 404, message: "Event not found" };
-  if (!event.registrationOpen) throw { status: 400, message: "Registration is closed for this event" };
+  const event = await db.orm.public.Event.where({
+    publicSlug: slug,
+    status: "PUBLISHED",
+  }).first();
+  if (!event) throw new AppError(404, "Event not found");
+  if (!event.registrationOpen)
+    throw new AppError(400, "Registration is closed for this event");
 
-  const allRegs = await db.orm.public.Registration.where({ eventId: event.id }).all();
+
+  const allRegs = await db.orm.public.Registration.where({
+    eventId: event.id,
+  }).all();
   if (allRegs.length >= event.capacity) {
-    await db.orm.public.Event.where({ id: event.id }).update({ registrationOpen: false });
-    throw { status: 400, message: "Event has reached its capacity" };
+    await db.orm.public.Event.where({ id: event.id }).update({
+      registrationOpen: false,
+    });
+    throw new AppError(400, "Event has reached its capacity");
   }
 
-  let participant = await db.orm.public.Participant.where({ email: data.email }).first();
+  // Use SUPER_ADMIN as system registrar for public registrations
+  const systemUser = await db.orm.public.User.where({
+    role: "SUPER_ADMIN",
+  }).first();
+  if (!systemUser) throw new AppError(500, "System configuration error");
+
+  let participant = await db.orm.public.Participant.where({
+    email: data.email,
+  }).first();
   if (!participant) {
     participant = await db.orm.public.Participant.create({
       id: uuidv4(),
@@ -74,13 +87,15 @@ export async function publicRegister(
     eventId: event.id,
     participantId: participant.id,
   }).first();
-  if (existing) throw { status: 409, message: "You are already registered for this event" };
+  if (existing)
+    if (existing)
+      throw new AppError(409, "You are already registered for this event");
 
   const registration = await db.orm.public.Registration.create({
     id: uuidv4(),
     eventId: event.id,
     participantId: participant.id,
-    registeredById: participant.id,
+    registeredById: systemUser.id,
     token: uuidv4(),
   });
 
@@ -98,10 +113,11 @@ export async function publicRegister(
   }
 
   if (allRegs.length + 1 >= event.capacity) {
-    await db.orm.public.Event.where({ id: event.id }).update({ registrationOpen: false });
+    await db.orm.public.Event.where({ id: event.id }).update({
+      registrationOpen: false,
+    });
   }
 
-  // Generate QR and send email
   const qrDataURL = await generateQRDataURL(registration.token);
   const eventDate = format(new Date(event.date), "MMMM d, yyyy");
 
@@ -113,7 +129,7 @@ export async function publicRegister(
     eventLocation: event.location,
     qrDataURL,
     token: registration.token,
-  }).catch((err) => console.error("Email failed:", err)); // non-blocking
+  }).catch((err) => console.error("Email failed:", err));
 
   return {
     registrationId: registration.id,
