@@ -12,6 +12,20 @@ enum AttendanceMethod {
   MANUAL
 }
 
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum FieldType {
+  TEXT
+  NUMBER
+  SELECT
+  CHECKBOX
+}
+
 model User {
   id        String   @id @onCreate(uuid())
   name      String
@@ -19,13 +33,34 @@ model User {
   password  String
   role      Role     @default(STAFF)
   createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @onCreate(now())
+    updatedAt DateTime @onCreate(now()) @map("updated_at")
 
   createdEvents Event[]        @relation("EventCreatedBy")
   registrations Registration[]
   scannedLogs   Attendance[]   @relation("ScannedBy")
 
   @@map("users")
+}
+
+model Category {
+  id     String          @id @onCreate(uuid())
+  name   String          @unique
+  slug   String          @unique
+  color  String          @default("#6366f1")
+  events EventCategory[]
+
+  @@map("categories")
+}
+
+model EventCategory {
+  eventId    String @map("event_id")
+  categoryId String @map("category_id")
+
+  event    Event    @relation(fields: [eventId],    references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, categoryId])
+  @@map("event_categories")
 }
 
 model Event {
@@ -36,13 +71,22 @@ model Event {
   date        DateTime
   startTime   String   @map("start_time")
   endTime     String   @map("end_time")
+  status      EventStatus @default(DRAFT)
   capacity    Int
+  registrationOpen Boolean @default(true) @map("registration_open")
+  coverImage   String?  @map("cover_image")
+  publicSlug  String?  @unique @map("public_slug")
+  recurringFrequency String? @map("recurring_frequency")
+  recurringInterval  Int?    @map("recurring_interval")
+  recurringEndDate   DateTime? @map("recurring_end_date")
   createdById String   @map("created_by")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @onCreate(now()) @map("updated_at")
 
   createdBy     User           @relation("EventCreatedBy", fields: [createdById], references: [id])
   registrations Registration[]
+  categories    EventCategory[]
+  customFields   CustomField[]
 
   @@map("events")
 }
@@ -73,6 +117,7 @@ model Registration {
   participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
   registeredBy  User        @relation(fields: [registeredById], references: [id])
   attendance    Attendance?
+  fieldResponses CustomFieldResponse[]
 
   @@unique([eventId, participantId])
   @@map("registrations")
@@ -89,4 +134,32 @@ model Attendance {
   scannedBy    User         @relation("ScannedBy", fields: [scannedById], references: [id])
 
   @@map("attendance")
+}
+
+model CustomField {
+  id        String    @id @onCreate(uuid())
+  eventId   String    @map("event_id")
+  label     String
+  fieldType FieldType @default(TEXT) @map("field_type")
+  required  Boolean   @default(false)
+  options   String?
+  order     Int       @default(0)
+
+  event     Event                 @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  responses CustomFieldResponse[]
+
+  @@map("custom_fields")
+}
+
+model CustomFieldResponse {
+  id             String @id @onCreate(uuid())
+  registrationId String @map("registration_id")
+  customFieldId  String @map("custom_field_id")
+  value          String
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  customField  CustomField  @relation(fields: [customFieldId],  references: [id], onDelete: Cascade)
+
+  @@unique([registrationId, customFieldId])
+  @@map("custom_field_responses")
 }

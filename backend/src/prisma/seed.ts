@@ -4,10 +4,15 @@ import { v4 as uuidv4 } from "uuid";
 import { db } from "./db";
 
 async function main() {
+  // Delete in FK-safe order
   await db.orm.public.Attendance.where({}).deleteAll();
+  await db.orm.public.CustomFieldResponse.where({}).deleteAll();
   await db.orm.public.Registration.where({}).deleteAll();
-  await db.orm.public.Participant.where({}).deleteAll();
+  await db.orm.public.CustomField.where({}).deleteAll();
+  await db.orm.public.EventCategory.where({}).deleteAll();
   await db.orm.public.Event.where({}).deleteAll();
+  await db.orm.public.Category.where({}).deleteAll();
+  await db.orm.public.Participant.where({}).deleteAll();
   await db.orm.public.User.where({}).deleteAll();
 
   const hash = await bcrypt.hash("password123", 10);
@@ -36,6 +41,29 @@ async function main() {
     role: "STAFF",
   });
 
+  // Categories
+  const catTech = await db.orm.public.Category.create({
+    id: uuidv4(),
+    name: "Technology",
+    slug: "technology",
+    color: "#6366f1",
+  });
+
+  const catWorkshop = await db.orm.public.Category.create({
+    id: uuidv4(),
+    name: "Workshop",
+    slug: "workshop",
+    color: "#f59e0b",
+  });
+
+  const catNetworking = await db.orm.public.Category.create({
+    id: uuidv4(),
+    name: "Networking",
+    slug: "networking",
+    color: "#10b981",
+  });
+
+  // Date helpers
   const now = new Date();
   const tomorrow = new Date(now);
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -44,6 +72,7 @@ async function main() {
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
 
+  // Events
   const event1 = await db.orm.public.Event.create({
     id: uuidv4(),
     title: "React Summit 2025",
@@ -54,7 +83,10 @@ async function main() {
     startTime: "09:00",
     endTime: "17:00",
     capacity: 200,
-    createdById : superAdmin.id,
+    status: "PUBLISHED",
+    registrationOpen: true,
+    publicSlug: "react-summit-2025",
+    createdById: superAdmin.id,
   });
 
   const event2 = await db.orm.public.Event.create({
@@ -67,6 +99,9 @@ async function main() {
     startTime: "10:00",
     endTime: "15:00",
     capacity: 40,
+    status: "PUBLISHED",
+    registrationOpen: true,
+    publicSlug: "product-design-workshop",
     createdById: admin.id,
   });
 
@@ -80,9 +115,62 @@ async function main() {
     startTime: "18:00",
     endTime: "21:00",
     capacity: 80,
+    status: "COMPLETED",
+    registrationOpen: false,
+    publicSlug: "backend-engineering-meetup",
     createdById: superAdmin.id,
   });
 
+  // Event Categories
+  await db.orm.public.EventCategory.create({
+    eventId: event1.id,
+    categoryId: catTech.id,
+  });
+  await db.orm.public.EventCategory.create({
+    eventId: event2.id,
+    categoryId: catWorkshop.id,
+  });
+  await db.orm.public.EventCategory.create({
+    eventId: event3.id,
+    categoryId: catTech.id,
+  });
+  await db.orm.public.EventCategory.create({
+    eventId: event3.id,
+    categoryId: catNetworking.id,
+  });
+
+  // Custom Fields
+  const field1 = await db.orm.public.CustomField.create({
+    id: uuidv4(),
+    eventId: event1.id,
+    label: "T-Shirt Size",
+    fieldType: "SELECT",
+    required: true,
+    options: "XS,S,M,L,XL,XXL",
+    order: 0,
+  });
+
+  const field2 = await db.orm.public.CustomField.create({
+    id: uuidv4(),
+    eventId: event1.id,
+    label: "Dietary Preference",
+    fieldType: "SELECT",
+    required: false,
+    options: "None,Vegetarian,Vegan,Halal",
+    order: 1,
+  });
+
+  const field3 = await db.orm.public.CustomField.create({
+    id: uuidv4(),
+    eventId: event2.id,
+    label: "Experience Level",
+    fieldType: "SELECT",
+    required: true,
+    options: "Beginner,Intermediate,Advanced",
+    order: 0,
+  });
+
+  // Participants
   const participantsData = [
     {
       name: "Sam Torres",
@@ -152,6 +240,7 @@ async function main() {
     ),
   );
 
+  // Registrations — event 1
   const event1Regs = await Promise.all(
     participants.slice(0, 7).map((p) =>
       db.orm.public.Registration.create({
@@ -164,7 +253,8 @@ async function main() {
     ),
   );
 
-  const event2Regs = await Promise.all(
+  // Registrations — event 2
+  await Promise.all(
     participants.slice(2, 6).map((p) =>
       db.orm.public.Registration.create({
         id: uuidv4(),
@@ -176,6 +266,7 @@ async function main() {
     ),
   );
 
+  // Registrations — event 3
   const event3Regs = await Promise.all(
     participants.slice(4, 10).map((p) =>
       db.orm.public.Registration.create({
@@ -188,6 +279,39 @@ async function main() {
     ),
   );
 
+  // Custom Field Responses — event1 registrations
+  const shirtSizes = ["M", "L", "S", "XL", "M", "L", "M"];
+  const dietary = [
+    "None",
+    "Vegetarian",
+    "Halal",
+    "None",
+    "Vegan",
+    "None",
+    "Vegetarian",
+  ];
+  await Promise.all(
+    event1Regs.map((reg, i) =>
+      db.orm.public.CustomFieldResponse.create({
+        id: uuidv4(),
+        registrationId: reg.id,
+        customFieldId: field1.id,
+        value: shirtSizes[i],
+      }),
+    ),
+  );
+  await Promise.all(
+    event1Regs.map((reg, i) =>
+      db.orm.public.CustomFieldResponse.create({
+        id: uuidv4(),
+        registrationId: reg.id,
+        customFieldId: field2.id,
+        value: dietary[i],
+      }),
+    ),
+  );
+
+  // Attendance — event 3 (past event, 5 attended)
   await Promise.all(
     event3Regs.slice(0, 4).map((reg) =>
       db.orm.public.Attendance.create({

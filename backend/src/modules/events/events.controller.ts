@@ -8,8 +8,7 @@ export async function getAll(
   next: NextFunction,
 ) {
   try {
-    const events = await eventsService.getAllEvents();
-    res.json(events);
+    res.json(await eventsService.getAllEvents());
   } catch (err) {
     next(err);
   }
@@ -21,8 +20,7 @@ export async function getById(
   next: NextFunction,
 ) {
   try {
-    const event = await eventsService.getEventById(req.params.id as any);
-    res.json(event);
+    res.json(await eventsService.getEventById(req.params.id as string));
   } catch (err) {
     next(err);
   }
@@ -34,7 +32,18 @@ export async function create(
   next: NextFunction,
 ) {
   try {
-    const event = await eventsService.createEvent(req.body, req.user!.userId);
+    const coverImage = req.file ? `/uploads/${req.file.filename}` : undefined;
+    const categoryIds = req.body.categoryIds
+      ? JSON.parse(req.body.categoryIds)
+      : undefined;
+    const event = await eventsService.createEvent(
+      {
+        ...req.body,
+        ...(coverImage && { coverImage }),
+        ...(categoryIds && { categoryIds }),
+      },
+      req.user!.userId,
+    );
     res.status(201).json(event);
   } catch (err) {
     next(err);
@@ -47,8 +56,17 @@ export async function update(
   next: NextFunction,
 ) {
   try {
-    const event = await eventsService.updateEvent(req.params.id as any, req.body);
-    res.json(event);
+    const coverImage = req.file ? `/uploads/${req.file.filename}` : undefined;
+    const categoryIds = req.body.categoryIds
+      ? JSON.parse(req.body.categoryIds)
+      : undefined;
+    res.json(
+      await eventsService.updateEvent(req.params.id as string, {
+        ...req.body,
+        ...(coverImage && { coverImage }),
+        ...(categoryIds !== undefined && { categoryIds }),
+      }),
+    );
   } catch (err) {
     next(err);
   }
@@ -60,7 +78,7 @@ export async function remove(
   next: NextFunction,
 ) {
   try {
-    await eventsService.deleteEvent(req.params.id as any);
+    await eventsService.deleteEvent(req.params.id as string );
     res.json({ message: "Event deleted" });
   } catch (err) {
     next(err);

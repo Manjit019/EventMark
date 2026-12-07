@@ -1,6 +1,9 @@
 export type Role = "SUPER_ADMIN" | "ADMIN" | "STAFF";
 export type AttendanceMethod = "SCAN" | "MANUAL";
 
+export type EventStatus = "DRAFT" | "PUBLISHED" | "CANCELLED" | "COMPLETED";
+export type FieldType = "TEXT" | "NUMBER" | "SELECT" | "CHECKBOX";
+
 export interface User {
   id: string;
   name: string;
@@ -8,6 +11,31 @@ export interface User {
   role: Role;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  color: string;
+}
+
+export interface CustomField {
+  id: string;
+  eventId: string;
+  label: string;
+  fieldType: FieldType;
+  required: boolean;
+  options?: string;
+  order: number;
+}
+
+export interface CustomFieldResponse {
+  id: string;
+  registrationId: string;
+  customFieldId: string;
+  value: string;
+  customField?: CustomField;
 }
 
 export interface Event {
@@ -18,13 +46,23 @@ export interface Event {
   date: string;
   startTime: string;
   endTime: string;
+  status: EventStatus;
   capacity: number;
+  registrationOpen: boolean;
+  coverImage?: string;
+  publicSlug: string;
+  recurringFrequency?: string;
+  recurringInterval?: number;
+  recurringEndDate?: string;
   createdById: string;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
+  category?: Category | null;
+  customFields?: CustomField[];
   registrationCount?: number;
   attendanceCount?: number;
   createdBy?: { id: string; name: string; email: string } | null;
+  _count?:{registrations?: number}
 }
 
 export interface Participant {

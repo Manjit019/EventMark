@@ -30,6 +30,9 @@ export async function createRegistration(
   const event = await db.orm.public.Event.where({ id: eventId }).first();
   if (!event) throw new AppError(404, "Event not found");
 
+  if (!event.registrationOpen)
+    throw new AppError(400, "Registration is closed for this event");
+
   const participant = await db.orm.public.Participant.where({
     id: participantId,
   }).first();
@@ -49,14 +52,24 @@ export async function createRegistration(
     throw new AppError(409, "Event has reached its capacity");
   }
 
-  return db.orm.public.Registration.create({
+  const registration = await db.orm.public.Registration.create({
     id: uuidv4(),
     eventId,
     participantId,
     registeredById: userId,
     token: uuidv4(),
   });
+
+  if (allRegs.length + 1 >= event.capacity) {
+    await db.orm.public.Event.where({ id: eventId }).update({
+      registrationOpen: false,
+    });
+  }
+
+  return registration;
+  
 }
+
 
 export async function getRegistrationQR(registrationId: string) {
   const registration = await db.orm.public.Registration.where({
