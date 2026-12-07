@@ -4,9 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "dev": "tsx watch src/server.ts",
+    "build": "npm run typecheck && esbuild src/server.ts --bundle --platform=node --format=esm --target=node24 --packages=external --outdir=dist",
+    "typecheck": "tsc --noEmit --project tsconfig.json",
+    "start": "node dist/server.js",
     "db:emit": "prisma contract emit",
     "db:plan": "prisma migration plan --name",
     "db:migrate": "prisma db migrate",
@@ -14,7 +15,7 @@
     "db:studio": "prisma studio"
   },
   "keywords": [],
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "@prisma/client": "^7.10.1",
     "@prisma/orm-family-sql": "^8.0.0-rc.28",
@@ -51,6 +52,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/qrcode": "^1.5.6",
     "@types/uuid": "^10.0.0",
+    "esbuild": "^0.28.2",
     "prisma": "^8.0.0-rc.39",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
