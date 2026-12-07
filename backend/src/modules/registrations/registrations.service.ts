@@ -2,6 +2,8 @@ import { v4 as uuidv4 } from "uuid";
 import { db } from "../../prisma/db";
 import { AppError } from "../../middleware/errorHandler";
 import { generateQRDataURL } from "../../utils/qr";
+import { sendRegistrationEmail } from "../../utils/email";
+import { format } from "date-fns";
 
 export async function getRegistrationsByEvent(eventId: string) {
   const event = await db.orm.public.Event.where({ id: eventId }).first();
@@ -60,6 +62,19 @@ export async function createRegistration(
     token: uuidv4(),
   });
 
+  const qrDataURL = await generateQRDataURL(registration.token);
+  const eventDate = format(new Date(event.date), "MMMM d, yyyy");
+
+  await sendRegistrationEmail({
+    to: participant.email,
+    participantName: participant.name,
+    eventTitle: event.title,
+    eventDate: `${eventDate} · ${event.startTime} – ${event.endTime}`,
+    eventLocation: event.location,
+    qrDataURL,
+    token: registration.token,
+  }).catch((err) => console.error("Email failed:", err));
+
   if (allRegs.length + 1 >= event.capacity) {
     await db.orm.public.Event.where({ id: eventId }).update({
       registrationOpen: false,
@@ -67,9 +82,7 @@ export async function createRegistration(
   }
 
   return registration;
-  
 }
-
 
 export async function getRegistrationQR(registrationId: string) {
   const registration = await db.orm.public.Registration.where({

@@ -14,22 +14,39 @@ import attendanceRoutes from "./modules/attendance/attendance.routes";
 import categoryRoutes from "./modules/categories/categories.routes";
 import publicRoutes from "./modules/public/public.routes";
 import path from "path";
+import rateLimit from "express-rate-limit";
 
 const app = express();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 min
+  max: 20,
+  message: { message: "Too many requests, please try again later" },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const publicLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 30,
+  message: {
+    message: "Too many registration attempts, please try again later",
+  },
+});
 
 app.use(cors({ origin: env.clientUrl, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
-app.use("/api/auth", authRoutes);
+app.use("/api/auth",authLimiter, authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/participants", participantRoutes);
 app.use("/api/registrations", registrationRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/categories", categoryRoutes);
-app.use("/api/public", publicRoutes);
+app.use("/api/public",publicLimiter, publicRoutes);
 
 app.use(errorHandler);
 

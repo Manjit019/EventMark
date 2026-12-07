@@ -14,3 +14,17 @@ export async function getEventBySlug(
     next(err);
   }
 }
+
+
+export async function register(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const result = await svc.publicRegister(req.params.slug as string, req.body);
+    res.status(201).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
