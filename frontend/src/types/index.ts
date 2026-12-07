@@ -41,12 +41,12 @@ export interface CustomFieldResponse {
 export interface Event {
   id: string;
   title: string;
-  description?: string | null;
+  description?: string;
   location: string;
   date: string;
   startTime: string;
   endTime: string;
-  status: EventStatus;
+  status: "DRAFT" | "PUBLISHED" | "CANCELLED" | "COMPLETED";
   capacity: number;
   registrationOpen: boolean;
   coverImage?: string;
@@ -54,15 +54,14 @@ export interface Event {
   recurringFrequency?: string;
   recurringInterval?: number;
   recurringEndDate?: string;
-  createdById: string;
   createdAt: string;
-  updatedAt?: string;
-  category?: Category | null;
+  createdById: string;
+  category?: Category[];
   customFields?: CustomField[];
   registrationCount?: number;
   attendanceCount?: number;
-  createdBy?: { id: string; name: string; email: string } | null;
-  _count?:{registrations?: number}
+  createdBy?: { id: string; name: string; email: string };
+  _count?: { registrations: number };
 }
 
 export interface Participant {

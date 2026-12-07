@@ -120,7 +120,10 @@ export async function createEvent(
     status: (rest.status ?? "DRAFT") as EventStatus,
     registrationOpen: rest.registrationOpen ?? true,
     createdById: userId,
-    ...(recurringEndDate && { recurringEndDate: new Date(recurringEndDate) }),
+    ...(recurringEndDate &&
+      recurringEndDate !== "" && {
+        recurringEndDate: new Date(recurringEndDate),
+      }),
   });
 
   await Promise.all(
@@ -145,6 +148,7 @@ export async function updateEvent(
     status?: EventStatus;
     registrationOpen?: boolean;
     coverImage?: string;
+    publicSlug?: string;
     recurringFrequency?: RecurringFrequency;
     recurringInterval?: number;
     recurringEndDate?: string;
@@ -154,7 +158,7 @@ export async function updateEvent(
   const event = await db.orm.public.Event.where({ id }).first();
   if (!event) throw new AppError(404, "Event not found");
 
-  const { categoryIds, ...rest } = data;
+  const { categoryIds, recurringEndDate, ...rest } = data;
 
   await db.orm.public.Event.where({ id }).update({
     ...(rest.title !== undefined && { title: rest.title }),
@@ -169,15 +173,17 @@ export async function updateEvent(
       registrationOpen: rest.registrationOpen,
     }),
     ...(rest.coverImage !== undefined && { coverImage: rest.coverImage }),
+    ...(rest.publicSlug !== undefined && { publicSlug: rest.publicSlug }),
     ...(rest.recurringFrequency !== undefined && {
       recurringFrequency: rest.recurringFrequency,
     }),
     ...(rest.recurringInterval !== undefined && {
       recurringInterval: rest.recurringInterval,
     }),
-    ...(rest.recurringEndDate !== undefined && {
-      recurringEndDate: new Date(rest.recurringEndDate),
-    }),
+    ...(recurringEndDate &&
+      recurringEndDate !== "" && {
+        recurringEndDate: new Date(recurringEndDate),
+      }),
   });
 
   if (categoryIds !== undefined) {

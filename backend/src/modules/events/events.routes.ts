@@ -20,13 +20,17 @@ const createEventSchema = z.object({
     .int()
     .positive("Capacity must be a positive number"),
   status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "COMPLETED"]).optional(),
-  registrationOpen: z.coerce.boolean().optional(),
+  registrationOpen: z
+    .string()
+    .optional()
+    .transform((val) => val === "true"),
   publicSlug: z.string().optional(),
   recurringFrequency: z.string().optional(),
   recurringInterval: z.coerce.number().optional(),
   recurringEndDate: z.string().optional(),
-  categoryIds: z.string().optional(), // JSON string from multipart
+  categoryIds: z.string().optional(),
 });
+
 
 const updateEventSchema = createEventSchema.partial();
 
