@@ -117,7 +117,7 @@ export function LoginPage() {
               className="text-brand-600"
             />
           </div>
-          <span className="text-sm font-semibold text-gray-900">QR Attend</span>
+          <span className="text-sm font-semibold text-brand-500">EventMark</span>
         </div>
         <div className="w-full max-w-sm">
           <div className="mb-8">
@@ -212,35 +212,6 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-8 rounded-md border border-gray-100 bg-white p-4">
-            <p className="text-xs font-medium text-gray-500 mb-3">
-              Demo credentials
-            </p>
-            <div className="space-y-2">
-              {[
-                { role: "Super Admin", email: "alex@qrattend.com" },
-                { role: "Admin", email: "jamie@qrattend.com" },
-                { role: "Staff", email: "morgan@qrattend.com" },
-              ].map((cred) => (
-                <div
-                  key={cred.email}
-                  className="flex items-center justify-between"
-                >
-                  <div>
-                    <span className="text-xs font-medium text-gray-700">
-                      {cred.role}
-                    </span>
-                    <span className="ml-2 text-xs text-gray-400">
-                      {cred.email}
-                    </span>
-                  </div>
-                  <span className="text-xs text-gray-300 font-mono">
-                    password123
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import {  useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../providers/AuthProvider";
 import { cn } from "../../utils/cn";
@@ -58,7 +58,7 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
+  // const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("sidebar-collapsed", String(collapsed));
@@ -73,9 +73,7 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
     navigate("/login");
   }
 
-  function closeMobile() {
-    setMobileOpen(false);
-  }
+
 
   return (
     <>
@@ -87,42 +85,57 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
             width={24}
             className="text-brand-600"
           />
-          <span className="text-sm font-semibold text-brand-500">EventMark</span>
+          <span className="text-sm font-semibold text-brand-500">
+            EventMark
+          </span>
         </div>
+       
+        {/* User Profile & Logout */}
+        <div className="border-t border-gray-100 p-3">
+          {/* <div
+            className={cn(
+              "mb-2 flex items-center rounded-md py-2",
+              collapsed ? "justify-center px-0" : "gap-3 px-2",
+            )}
+            title={collapsed ? user?.name : undefined}
+          >
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-xs font-semibold text-brand-700">
+              {user?.name?.charAt(0).toUpperCase()}
+            </div>
 
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-lg p-2 text-gray-600 hover:bg-gray-100"
-          aria-label="Toggle navigation"
-          aria-expanded={mobileOpen}
-        >
-          <Icon
-            icon={
-              mobileOpen
-                ? "solar:close-circle-linear"
-                : "solar:hamburger-menu-linear"
-            }
-            width={23}
-          />
-        </button>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-gray-900">
+                  {user?.name}
+                </p>
+                <p className="truncate text-[10px] text-gray-400 bg-brand-100/30 w-fit px-1.5 py-0.5 rounded-xl">
+                  {user?.role.replace("_", " ")}
+                </p>
+              </div>
+            
+          </div> */}
+
+          <button
+            onClick={handleLogout}
+            className={cn(
+              "flex items-center py-2.5 text-sm text-gray-500 transition-colors hover:bg-red-100  bg-red-50 p-2.5 rounded-full cursor-pointer" ,
+            )}
+          >
+            <Icon
+              icon="solar:logout-2-linear"
+              width={20}
+              className="shrink-0 rotate-180"
+              color="red"
+            />
+          </button>
+        </div>
       </header>
-
-      {/* Mobile Overlay */}
-      {mobileOpen && (
-        <div
-          onClick={closeMobile}
-          className="fixed inset-0 z-40 bg-black/30 lg:hidden"
-        />
-      )}
 
       {/* Sidebar */}
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-gray-100 bg-white transition-all duration-300 ease-in-out",
           collapsed ? "w-18" : "w-56",
-          "lg:translate-x-0",
-          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
-          "pt-14 lg:pt-0",
+          "hidden lg:flex",
         )}
       >
         {/* Logo */}
@@ -176,7 +189,7 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
               key={item.to}
               to={item.to}
               end
-              onClick={closeMobile}
+              // onClick={closeMobile}
               title={collapsed ? item.label : undefined}
               className={({ isActive }) =>
                 cn(

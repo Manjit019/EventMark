@@ -9,11 +9,14 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { PageSpinner } from "../../components/ui/Spinner";
 import { formatDate, formatDateTime, formatTime } from "../../utils/format";
+import { useAuth } from "../../providers/AuthProvider";
+
+
 
 export function DashboardPage() {
   const { data: stats, isLoading: statsLoading } = useDashboardStats();
   const { data: events, isLoading: eventsLoading } = useEvents();
-
+ const {user, } = useAuth();
   if (statsLoading || eventsLoading) return <PageSpinner />;
 
   const upcomingEvents =
@@ -21,6 +24,14 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <h1 className="font-bold text-brand-500/40">
+        Welcome,<br /> <span className="text-brand-500">{user?.name ?? "Admin"}</span>{" "}
+        👋
+       
+
+        <Badge className=" ">{user?.role.replace("_"," ") || ""}</Badge>
+      </h1>
+
       <Header
         title="Dashboard"
         description="Overview of events, registrations, and attendance"
