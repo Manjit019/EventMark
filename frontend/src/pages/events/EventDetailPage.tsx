@@ -1,11 +1,10 @@
-import { useState } from "react";
+import {  useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { useEvent } from "../../hooks/useEvents";
 import {
   useCreateRegistration,
   useDeleteRegistration,
-  useRegistrationQR,
   useRegistrationsByEvent,
 } from "../../hooks/useRegistrations";
 import { useParticipants } from "../../hooks/useParticipants";
@@ -21,6 +20,7 @@ import { Modal } from "../../components/ui/Modal";
 import { Select } from "../../components/ui/Select";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Table } from "../../components/ui/Table";
+import { QRModal } from "../../components/features/QRModal";
 
 export function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -158,7 +158,6 @@ export function EventDetailPage() {
           </div>
         }
       />
-
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           label="Registered"
@@ -178,6 +177,7 @@ export function EventDetailPage() {
           icon="mingcute:close-circle-line"
           color="red"
         />
+
         <StatCard
           label="Attend Rate"
           value={`${rate}%`}
@@ -212,8 +212,8 @@ export function EventDetailPage() {
           </dl>
         </div>
 
-        <div className="lg:col-span-2 rounded-2xl border border-gray-100 bg-white overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+        <div className="lg:col-span-2 rounded-2xl border border-gray-100 bg-white overflow-y-scroll max-h-100">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 sticky top-0 bg-inherit">
             <h3 className="text-sm font-semibold text-gray-900">
               Registrations{" "}
               <span className="ml-1.5 text-gray-400 font-normal">
@@ -291,7 +291,11 @@ export function EventDetailPage() {
       />
 
       {viewingQR && (
-        <QRModal registration={viewingQR} onClose={() => setViewingQR(null)} />
+        <QRModal
+          registration={viewingQR}
+          onClose={() => setViewingQR(null)}
+          event={event}
+        />
       )}
     </div>
   );
@@ -303,52 +307,6 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       <dt className="w-20 shrink-0 text-gray-400">{label}</dt>
       <dd className="text-gray-700">{value}</dd>
     </div>
-  );
-}
-
-function QRModal({
-  registration,
-  onClose,
-}: {
-  registration: Registration;
-  onClose: () => void;
-}) {
-  const { data, isLoading } = useRegistrationQR(registration.id);
-
-  return (
-    <Modal open onClose={onClose} title="Participant QR Code" size="sm">
-      <div className="flex flex-col items-center gap-4 py-2">
-        <div>
-          <p className="text-center text-sm font-medium text-gray-900">
-            {registration.participant?.name}
-          </p>
-          <p className="text-center text-xs text-gray-400">
-            {registration.participant?.email}
-          </p>
-        </div>
-        {isLoading ? (
-          <div className="h-48 w-48 flex items-center justify-center">
-            <Icon
-              icon="mingcute:loading-3-line"
-              className="h-6 w-6 animate-spin text-gray-400"
-            />
-          </div>
-        ) : data?.qrDataURL ? (
-          <img
-            src={data.qrDataURL}
-            alt="QR Code"
-            className="h-52 w-52 rounded-lg border border-gray-100 p-2"
-          />
-        ) : null}
-        {data?.attended && (
-          <Badge variant="success">
-            <Icon icon="mingcute:check-circle-fill" className="h-3 w-3 mr-1" />
-            Already attended
-          </Badge>
-        )}
-        <p className="text-2xs text-gray-300 font-mono">{registration.id}</p>
-      </div>
-    </Modal>
   );
 }
 

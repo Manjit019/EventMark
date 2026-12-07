@@ -43,7 +43,7 @@ export function Modal({
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div
         className={cn(
-          "relative w-full rounded-lg bg-white shadow-xl border border-gray-100",
+          "relative w-full rounded-2xl bg-white shadow-xl border border-gray-100",
           sizes[size],
         )}
       >
